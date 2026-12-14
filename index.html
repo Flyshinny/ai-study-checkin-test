@@ -31,6 +31,9 @@
   .mapwrap img { display:block; width:100%; height:auto; border-radius:10px; }
   .hl { position:absolute; border:6px solid #e11d1d; border-radius:16px; background:rgba(225,29,29,.16); box-shadow:0 0 0 4px rgba(255,255,255,.7); animation:blink 0.9s steps(2,start) infinite; }
   @keyframes blink { 50% { opacity:0.15; } }
+  .sugg { margin-top:8px; }
+  .sugg button { display:block; width:100%; font-size:21px; padding:12px; margin-top:6px; border:2px solid var(--gold); border-radius:10px; background:#fff; text-align:left; color:var(--ink); font-family:inherit; cursor:pointer; }
+  .sugg button.picked { background:#fff6dd; font-weight:bold; }
   .demo { background:#eef6ff; border:1px dashed #6a9bd8; border-radius:10px; padding:10px; font-size:16px; margin-bottom:14px; display:none; }
 </style>
 </head>
@@ -60,7 +63,8 @@
     </div>
     <div class="field">
       <label for="name">姓名（請寫全名，跟報名表一樣）</label>
-      <input id="name" maxlength="20" required placeholder="例如：王小明">
+      <input id="name" maxlength="20" required placeholder="例如：王小明" autocomplete="off">
+      <div class="sugg" id="sugg"></div>
     </div>
     <button type="submit" id="btn">報　到</button>
     <div class="msg err" id="err"></div>
@@ -117,6 +121,40 @@ if (GAS_URL.indexOf('PASTE_') === 0) {
   $('btn').disabled = true;
 }
 
+// ===== 姓名搜尋：選好單位、輸入兩個字以上，列出同單位的符合名字 =====
+let picked = false;   // 是否已點選某一個名字
+let sTimer = null;
+
+$('unit').addEventListener('change', () => { $('sugg').innerHTML = ''; picked = false; });
+
+$('name').addEventListener('input', () => {
+  picked = false;
+  clearTimeout(sTimer);
+  const unit = $('unit').value;
+  const q = $('name').value.replace(/\s+/g, '');
+  if (!unit || q.length < 2) { $('sugg').innerHTML = ''; return; }
+  sTimer = setTimeout(async () => {
+    try {
+      const res = await fetch(GAS_URL + '?action=search&u=' + encodeURIComponent(unit) + '&q=' + encodeURIComponent(q));
+      const d = await res.json();
+      if (picked || $('name').value.replace(/\s+/g, '') !== q) return;   // 輸入已改變，不再顯示舊結果
+      const names = d.names || [];
+      $('sugg').innerHTML = names.length
+        ? names.map(n => '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('')
+        : '<div class="tip">找不到相符的名字，請確認單位，或把完整姓名寫完。</div>';
+    } catch (err) { /* 網路不通時不顯示，仍可直接報到 */ }
+  }, 300);
+});
+
+// 點自己的名字：其它名字消失，只留下這一個
+$('sugg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-n]');
+  if (!b) return;
+  picked = true;
+  $('name').value = b.dataset.n;
+  $('sugg').innerHTML = '<button type="button" class="picked">' + esc(b.dataset.n) + '　✓</button>';
+});
+
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   hideMsgs();
@@ -148,6 +186,7 @@ $('f').addEventListener('submit', async e => {
       : '請依座位區指示入座，謝謝！';
     $('ok').className = 'card result show';
     $('f').reset();
+    $('sugg').innerHTML = ''; picked = false;
   } catch (err) {
     showErr('網路好像不太順，請再試一次。若還是不行，請找工作人員。');
   } finally {
