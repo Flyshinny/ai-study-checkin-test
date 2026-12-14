@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI影音研習營 線上報到</title>
+<style>
+  :root { --red:#9b1c1c; --gold:#b7791f; --ink:#222; --bg:#fbf7f0; --line:#e5dccb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Microsoft JhengHei","微軟正黑體",sans-serif; background:var(--bg); color:var(--ink); font-size:20px; line-height:1.6; }
+  .wrap { max-width:520px; margin:0 auto; padding:16px 16px 40px; }
+  h1 { font-size:clamp(26px,7vw,34px); margin:8px 0 4px; color:var(--red); line-height:1.3; }
+  .ln { display:inline-block; white-space:nowrap; }
+  .sub { color:#555; margin:0 0 18px; font-size:18px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-weight:bold; margin:0 0 6px; font-size:19px; }
+  select, input { width:100%; font-size:22px; padding:12px; border:2px solid #bbb; border-radius:10px; font-family:inherit; background:#fff; }
+  .field { margin-bottom:18px; }
+  button { width:100%; font-size:24px; font-weight:bold; padding:16px; border:0; border-radius:12px; background:var(--red); color:#fff; font-family:inherit; cursor:pointer; }
+  button:disabled { background:#999; }
+  .msg { padding:14px; border-radius:10px; margin-top:14px; font-size:19px; display:none; }
+  .msg.err { display:block; background:#fde8e8; color:#8a1111; border:1px solid #f3b5b5; }
+  .msg.warn { display:block; background:#fff6dd; color:#6b4b00; border:1px solid #f0d58a; }
+  .result { display:none; text-align:center; padding:22px 14px; }
+  .result.show { display:block; }
+  .result .hi { font-size:22px; font-weight:bold; }
+  .zone { display:inline-block; margin:12px 0 6px; padding:10px 22px; border-radius:999px; background:var(--gold); color:#fff; font-size:clamp(24px,7vw,32px); font-weight:bold; }
+  .tip { color:#555; font-size:18px; }
+  .note { font-size:16px; color:#666; margin-top:20px; }
+  .mapwrap { position:relative; margin:14px auto 8px; max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .mapwrap img { display:block; width:100%; height:auto; border-radius:10px; }
+  .hl { position:absolute; border:6px solid #e11d1d; border-radius:16px; background:rgba(225,29,29,.16); box-shadow:0 0 0 4px rgba(255,255,255,.7); animation:pulse 1.2s ease-in-out infinite; }
+  .hl .tag { position:absolute; left:50%; top:-34px; transform:translateX(-50%); white-space:nowrap; background:#e11d1d; color:#fff; font-weight:bold; font-size:16px; padding:4px 10px; border-radius:8px; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 14px rgba(225,29,29,0); } }
+  .demo { background:#eef6ff; border:1px dashed #6a9bd8; border-radius:10px; padding:10px; font-size:16px; margin-bottom:14px; display:none; }
+</style>
+</head>
+<body>
+<div style="background:#e11d1d;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:15px">【測試版】測試用名單，與正式系統分開，報到不影響正式資料</div>
+<div class="wrap">
+  <h1><span class="ln">AI影音研習營</span><br><span class="ln">線上報到</span></h1>
+  <p class="sub">12/19（六）基礎忠恕AI影音研習營</p>
+
+  <div class="card">
+    <p style="margin:0 0 6px;font-size:19px"><b>請先選你的單位，再輸入你的姓名，按「報到」。</b></p>
+    <p class="tip" style="margin:0">報到後會顯示你的座位區，請依指示入座。</p>
+  </div>
+
+  <div class="demo" id="demoBar">目前是「設定未完成」狀態：還沒貼上 Apps Script 網址，報到按鈕暫時不能用。</div>
+
+  <form class="card" id="f" autocomplete="off">
+    <div class="field">
+      <label for="unit">單位</label>
+      <select id="unit" required>
+        <option value="">請選擇單位</option>
+        <option>全真</option><option>天惠</option><option>先天</option><option>天曉</option>
+        <option>益新</option><option>啟化</option><option>天仁</option><option>天達</option>
+        <option>天定</option><option>慈懿</option><option>金剛</option><option>精德</option>
+        <option>天罡</option><option>天庭</option><option>北美</option><option>資訊總部</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="name">姓名（請寫全名，跟報名表一樣）</label>
+      <input id="name" maxlength="20" required placeholder="例如：王小明">
+    </div>
+    <button type="submit" id="btn">報　到</button>
+    <div class="msg err" id="err"></div>
+    <div class="msg warn" id="warn"></div>
+  </form>
+
+  <div class="card result" id="ok">
+    <div class="hi" id="okHi"></div>
+    <div id="zoneBox"></div>
+    <p class="tip" id="okTip"></p>
+  </div>
+
+  <p class="note">遇到問題請找現場工作人員協助。</p>
+</div>
+
+<script>
+// 部署 Apps Script 後，把網址貼在下面引號中間（格式：https://script.google.com/macros/s/…/exec）
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzsBSyFoLIkW_41L9ste4LujCFbpKzJp1CX-zMc1AjT_beNnESmJATXgfnCB0MSNg/exec';
+
+// 座位區在簡報圖（1600×900）上的位置：[左, 上, 右, 下]（與看板相同）
+const ZONE_RECTS = {
+  '全真': [[1165,210,1225,719]],
+  '天惠': [[1060,206,1122,535]],
+  '先天': [[955,206,1020,625]],
+  '天曉': [[1288,206,1350,625],[1394,206,1456,625],[1494,206,1565,719]],
+  '益新': [[725,381,785,535]],
+  '啟化': [[725,206,788,356]],
+  '天仁': [[1060,562,1122,719]],
+  '天達': [[622,206,685,269]],
+  '天庭': [[608,282,698,362]],
+  '天定': [[608,370,698,460]],
+  '金剛': [[622,475,685,625]],
+  '精德': [[725,562,785,625]],
+  '天罡': [[830,206,892,719]],
+  '天定慈懿': [[725,656,785,719]],
+  '資訊總部': [[1288,656,1456,719]]
+};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+// 座位簡圖＋醒目紅框（框在該學員的座位區上）
+function mapHtml(z){
+  const boxes = ZONE_RECTS[z].map((r, i) =>
+    '<div class="hl" style="left:' + (r[0]/16) + '%;top:' + (r[1]/9) + '%;width:' + ((r[2]-r[0])/16) + '%;height:' + ((r[3]-r[1])/9) + '%">' +
+    (i === 0 ? '<span class="tag">你的座位在這裡</span>' : '') + '</div>').join('');
+  return '<div class="mapwrap"><img src="seat_map.jpg" alt="座位區簡圖">' + boxes + '</div>' +
+    '<p class="tip">請看上圖<b style="color:#e11d1d">紅色框</b>的位置入座</p>';
+}
+const $ = id => document.getElementById(id);
+function showErr(t){ $('err').textContent = t; $('err').className = 'msg err'; }
+function showWarn(t){ $('warn').textContent = t; $('warn').className = 'msg warn'; }
+function hideMsgs(){ $('err').className = 'msg err'; $('warn').className = 'msg warn'; }
+
+if (GAS_URL.indexOf('PASTE_') === 0) {
+  $('demoBar').style.display = 'block';
+  $('btn').disabled = true;
+}
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  hideMsgs();
+  $('ok').className = 'card result';
+  const unit = $('unit').value;
+  const name = $('name').value.replace(/\s+/g, '');
+  if (!unit) { showErr('請先選擇單位。'); return; }
+  if (!name) { showErr('請輸入姓名。'); return; }
+
+  $('btn').disabled = true; $('btn').textContent = '報到中…';
+  try {
+    const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ 單位: unit, 姓名: name }) });
+    const d = await res.json();
+    if (!d.ok) { showErr(d.msg || '報到失敗，請稍後再試。'); return; }
+
+    $('okHi').textContent = d.姓名 + ' 學長，' + (d.已報到過 ? '您已經報到過了。' : '報到完成！');
+    const z = d.座位區;
+    if (d.線上) {
+      $('zoneBox').innerHTML = '<div class="tip"><b style="font-size:22px;color:#b7791f">線上參與</b></div><p class="tip">報到完成，不需要座位。</p>';
+    } else if (z && ZONE_RECTS[z]) {
+      $('zoneBox').innerHTML = '<div class="tip">您的座位區是 <b style="font-size:22px;color:#b7791f">' + esc(z) + '</b></div>' + mapHtml(z);
+    } else if (z) {
+      $('zoneBox').innerHTML = '<div class="tip">您的座位區是 <b style="font-size:22px;color:#b7791f">' + esc(z) + '</b></div><p class="tip">（地圖上找不到這一區，請看現場指示）</p>';
+    } else {
+      $('zoneBox').innerHTML = '<div class="tip">座位區尚未標示，請洽現場工作人員。</div>';
+    }
+    $('okTip').textContent = d.已報到過
+      ? '報到時間：' + d.報到時間
+      : '請依座位區指示入座，謝謝！';
+    $('ok').className = 'card result show';
+    $('f').reset();
+  } catch (err) {
+    showErr('網路好像不太順，請再試一次。若還是不行，請找工作人員。');
+  } finally {
+    $('btn').disabled = false; $('btn').textContent = '報　到';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI研習營 報到看板（幹部用）</title>
+<style>
+  :root { --red:#9b1c1c; --gold:#b7791f; --ink:#222; --bg:#fbf7f0; --line:#e5dccb; --ok:#2f7d32; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Microsoft JhengHei","微軟正黑體",sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.55; }
+  .wrap { max-width:1100px; margin:0 auto; padding:14px 14px 40px; }
+  h1 { font-size:clamp(24px,5vw,32px); margin:4px 0 2px; color:var(--red); }
+  .ln { display:inline-block; white-space:nowrap; }
+  .conclusion { font-size:clamp(20px,4.5vw,26px); font-weight:bold; margin:6px 0 12px; }
+  .meta { color:#666; font-size:14px; margin-bottom:12px; }
+  .latest { background:#fff; border:3px solid var(--gold); border-radius:14px; padding:14px 16px; margin-bottom:16px; display:none; }
+  .latest.show { display:block; }
+  .latest .big { font-size:clamp(20px,4.5vw,26px); font-weight:bold; }
+  .latest .zone { display:inline-block; margin-top:6px; padding:6px 16px; border-radius:999px; background:var(--gold); color:#fff; font-size:clamp(20px,4.5vw,26px); font-weight:bold; }
+  .mapwrap { position:relative; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:16px; }
+  .mapwrap img { display:block; width:100%; height:auto; }
+  .hl { position:absolute; border:4px solid var(--gold); border-radius:14px; background:rgba(183,121,31,.22); box-shadow:0 0 0 4px rgba(183,121,31,.25); animation:pulse 1.2s ease-in-out infinite; }
+  .hl.faint { border-color:var(--ok); background:rgba(47,125,50,.14); box-shadow:none; animation:none; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 12px rgba(183,121,31,0); } }
+  h2 { font-size:20px; color:var(--red); margin:18px 0 8px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+  .zcard { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .zcard.on { border:3px solid var(--gold); }
+  .zcard .zn { font-weight:bold; font-size:18px; }
+  .zcard .cnt { font-size:16px; color:#444; }
+  .bar { height:8px; background:#eee; border-radius:6px; overflow:hidden; margin-top:6px; }
+  .bar i { display:block; height:100%; background:var(--ok); }
+  .names { font-size:14px; color:#333; margin-top:6px; }
+  table { width:100%; border-collapse:collapse; background:#fff; font-size:16px; }
+  th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; }
+  th { background:#f3ece0; }
+  .done { color:var(--ok); font-weight:bold; }
+  .todo { color:#999; }
+  .gate { max-width:420px; margin:60px auto; background:#fff; border:1px solid var(--line); border-radius:14px; padding:20px; text-align:center; }
+  .gate p { margin:0 0 10px; }
+  .gate .tip { color:#666; font-size:14px; }
+  .err { color:#8a1111; font-weight:bold; min-height:1.5em; }
+  .refresh { font-size:14px; color:#666; }
+  .demo { background:#eef6ff; border:1px dashed #6a9bd8; border-radius:10px; padding:8px 12px; margin-bottom:10px; display:none; font-size:14px; }
+  .hidden { display:none !important; }
+  .admin { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .admin-bar { display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+  .search { flex:1; min-width:160px; font-size:16px; padding:8px; border:2px solid #bbb; border-radius:8px; font-family:inherit; }
+  .btn { font-size:16px; padding:8px 14px; border:0; border-radius:8px; background:var(--red); color:#fff; cursor:pointer; font-family:inherit; }
+  .btn:disabled { background:#999; }
+  .btn.gray { background:#777; }
+  .sm { font-size:13px; padding:4px 8px; border:0; border-radius:6px; background:#3b6ea5; color:#fff; cursor:pointer; font-family:inherit; }
+  .sm.del { background:#b03030; }
+  .formbox { border:2px solid var(--gold); border-radius:10px; padding:12px; margin-bottom:12px; background:#fffdf6; }
+  .formbox label { display:block; margin:8px 0; font-weight:bold; }
+  .formbox select, .formbox input[type=text], .formbox input:not([type]) { display:block; font-size:16px; padding:6px; width:100%; border:2px solid #bbb; border-radius:6px; font-family:inherit; margin-top:4px; }
+  .formbox .chk { font-weight:normal; }
+  .formbox .chk input { width:auto; }
+  .fbtns { display:flex; gap:8px; margin-top:10px; }
+  .flash { color:#2f7d32; font-weight:bold; min-height:1.4em; margin-bottom:6px; }
+  @media (max-width:600px){ body{font-size:16px;} th,td{padding:6px 4px;font-size:14px;} }
+</style>
+</head>
+<body>
+<div style="background:#e11d1d;color:#fff;text-align:center;padding:6px;font-weight:bold;font-size:15px">【測試版】測試用名單，與正式系統分開，報到不影響正式資料</div>
+<div class="wrap">
+  <h1><span class="ln">AI影音研習營</span> <span class="ln">報到看板</span></h1>
+  <div class="meta">幹部專用・12/19（六）・每 15 秒自動更新・<span class="refresh" id="upd"></span></div>
+  <div class="demo" id="demoBar">示範資料（?demo）：不是真實報到資料。</div>
+
+  <div class="gate" id="gate">
+    <p><b>請輸入幹部密碼</b></p>
+    <input id="pw" type="password" style="font-size:18px;padding:8px;width:100%;margin:8px 0;border:2px solid #bbb;border-radius:8px" autocomplete="off">
+    <button id="pwBtn" style="font-size:18px;padding:10px 20px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer">進入看板</button>
+    <p class="err" id="pwErr"></p>
+    <p class="tip">（也可以直接用工作人員給的網址，網址後面會帶密碼。）</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="conclusion" id="concl"></div>
+    <div class="latest" id="latest"></div>
+
+    <div class="mapwrap" id="mapwrap">
+      <img src="seat_map.jpg" alt="座位區簡圖">
+    </div>
+    <p class="meta">簡圖上<span style="color:var(--gold);font-weight:bold">橙色框</span>＝最近一位報到者的座位區；<span style="color:var(--ok);font-weight:bold">綠色框</span>＝已有人報到的區。北美 21 名為線上參與，不配座位。</p>
+
+    <h2>各座位區報到進度</h2>
+    <div class="grid" id="zones"></div>
+
+    <h2>各單位報到進度</h2>
+    <table><thead><tr><th>單位</th><th>座位區</th><th>已到／應到</th><th>狀態</th></tr></thead><tbody id="units"></tbody></table>
+
+    <h2>最近報到</h2>
+    <table><thead><tr><th>時間</th><th>單位</th><th>姓名</th><th>座位區</th></tr></thead><tbody id="recent"></tbody></table>
+
+    <h2>報到名單管理（新增、修改、刪除）</h2>
+    <div class="admin">
+      <div class="admin-bar">
+        <input id="q" class="search" placeholder="搜尋姓名或單位">
+        <button id="addBtn" class="btn">＋ 新增參與者</button>
+      </div>
+      <div id="flash" class="flash"></div>
+      <div id="form" class="formbox hidden">
+        <b id="fTitle"></b>
+        <label>單位<select id="fUnit"><option value="">請選擇單位</option></select></label>
+        <label>姓名<input id="fName" maxlength="20"></label>
+        <label class="chk"><input type="checkbox" id="fOnline"> 線上參與（不配座位）</label>
+        <div class="fbtns"><button id="fSave" class="btn">儲存</button><button id="fCancel" class="btn gray">取消</button></div>
+        <div id="fMsg" class="err"></div>
+      </div>
+      <table><thead><tr><th>單位</th><th>姓名</th><th>座位區</th><th>報到</th><th>操作</th></tr></thead><tbody id="plist"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<script>
+// 部署 Apps Script 後，把網址貼在下面引號中間
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbzsBSyFoLIkW_41L9ste4LujCFbpKzJp1CX-zMc1AjT_beNnESmJATXgfnCB0MSNg/exec';
+const REFRESH_MS = 15000;
+
+// 座位區在簡報圖（1600×900）上的位置：[左, 上, 右, 下]，單位是像素
+const ZONE_RECTS = {
+  '全真': [[1165,210,1225,719]],
+  '天惠': [[1060,206,1122,535]],
+  '先天': [[955,206,1020,625]],
+  '天曉': [[1288,206,1350,625],[1394,206,1456,625],[1494,206,1565,719]],
+  '益新': [[725,381,785,535]],
+  '啟化': [[725,206,788,356]],
+  '天仁': [[1060,562,1122,719]],
+  '天達': [[622,206,685,269]],
+  '天庭': [[608,282,698,362]],
+  '天定': [[608,370,698,460]],
+  '金剛': [[622,475,685,625]],
+  '精德': [[725,562,785,625]],
+  '天罡': [[830,206,892,719]],
+  '天定慈懿': [[725,656,785,719]],
+  '資訊總部': [[1288,656,1456,719]]
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const params = new URLSearchParams(location.search);
+const isDemo = params.has('demo');
+let KEY = (location.hash.match(/k=([^&]+)/) || [])[1] || '';
+let timer = null;
+
+// 示範資料（只在 ?demo 時使用）
+function demoData() {
+  return { ok:true, total:277, arrived:41, online:1,
+    zones: {
+      '天曉': { 應到:80, 已到:22, 人員:[{單位:'天曉',姓名:'陳立家',報到時間:'2026/12/19 08:12:00'}] },
+      '全真': { 應到:29, 已到:9, 人員:[] },
+      '先天': { 應到:32, 已到:5, 人員:[] },
+      '天惠': { 應到:15, 已到:5, 人員:[] }
+    },
+    units: { '天曉':{應到:80,已到:22,座位區:'天曉'}, '全真':{應到:29,已到:9,座位區:'全真'},
+             '先天':{應到:32,已到:5,座位區:'先天'}, '天惠':{應到:15,已到:5,座位區:'天惠'} },
+    recent: [{單位:'天曉',姓名:'陳立家',座位區:'天曉',報到時間:'2026/12/19 08:12:00'}],
+    now:'2026/12/19 08:13' };
+}
+
+async function load() {
+  let d;
+  try {
+    if (isDemo) d = demoData();
+    else {
+      const res = await fetch(GAS_URL + '?action=board&k=' + encodeURIComponent(KEY));
+      d = await res.json();
+    }
+  } catch (e) { $('pwErr').textContent = '讀取失敗，網路可能不穩，稍後會自動重試。'; return; }
+  if (!d.ok) { showGate('密碼不對，請再輸入一次。'); return; }
+  $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (isDemo) $('demoBar').style.display = 'block';
+  render(d);
+  $('upd').textContent = '最後更新：' + d.now;
+}
+
+function render(d) {
+  // 總結論
+  $('concl').textContent = '目前已報到 ' + d.arrived + ' 人，名單共 ' + d.total + ' 人（其中線上 ' + (d.online||0) + ' 人，不配座位）';
+
+  // 最近一位報到者
+  const last = (d.recent || [])[0];
+  const lb = $('latest');
+  if (last) {
+    lb.innerHTML = '<div class="big">最新報到：' + esc(last.姓名) + '（' + esc(last.單位) + '）</div>' +
+      (last.座位區 === '線上參與' ? '<div>線上參與，不需要座位</div>' :
+        last.座位區 ? '<div>請到座位區：<span class="zone">' + esc(last.座位區) + '</span></div>' : '<div>此單位座位區尚未標示</div>') +
+      '<div class="refresh">報到時間 ' + esc(last.報到時間) + '</div>';
+    lb.classList.add('show');
+  } else lb.classList.remove('show');
+
+  // 地圖上的框
+  const mw = $('mapwrap');
+  mw.querySelectorAll('.hl').forEach(n => n.remove());
+  Object.keys(ZONE_RECTS).forEach(z => {
+    const info = (d.zones || {})[z];
+    if (!info || info.已到 === 0) return;
+    const isLast = last && last.座位區 === z;
+    ZONE_RECTS[z].forEach(r => {
+      const el = document.createElement('div');
+      el.className = 'hl' + (isLast ? '' : ' faint');
+      el.style.left = (r[0]/16) + '%';
+      el.style.top = (r[1]/9) + '%';
+      el.style.width = ((r[2]-r[0])/16) + '%';
+      el.style.height = ((r[3]-r[1])/9) + '%';
+      mw.appendChild(el);
+    });
+  });
+
+  // 座位區卡片
+  const zones = d.zones || {};
+  const order = Object.keys(ZONE_RECTS).concat(Object.keys(zones).filter(z => !ZONE_RECTS[z]));
+  const seen = new Set();
+  $('zones').innerHTML = order.filter(z => zones[z] && !seen.has(z) && seen.add(z)).map(z => {
+    const info = zones[z];
+    const pct = info.應到 ? Math.round(info.已到 / info.應到 * 100) : 0;
+    const names = (info.人員 || []).map(p => esc(p.姓名)).join('、');
+    const on = last && last.座位區 === z;
+    return '<div class="zcard' + (on ? ' on' : '') + '"><div class="zn">' + esc(z) + '</div>' +
+      '<div class="cnt">已到 ' + info.已到 + ' ／ 應到 ' + info.應到 + '</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      (names ? '<div class="names">' + names + '</div>' : '') + '</div>';
+  }).join('') || '<div class="meta">目前還沒有報到資料</div>';
+
+  // 單位表
+  const units = d.units || {};
+  $('units').innerHTML = Object.keys(units).map(u => {
+    const x = units[u];
+    const done = x.已到 >= x.應到 && x.應到 > 0;
+    return '<tr><td>' + esc(u) + '</td><td>' + esc(x.座位區) + '</td><td>' + x.已到 + ' ／ ' + x.應到 + '</td>' +
+      '<td class="' + (done ? 'done' : (x.已到 ? '' : 'todo')) + '">' + (done ? '全部到齊' : (x.已到 ? '報到中' : '尚未報到')) + '</td></tr>';
+  }).join('');
+
+  // 最近報到
+  renderPeople(d.people || []);
+  $('recent').innerHTML = (d.recent || []).map(r =>
+    '<tr><td>' + esc(String(r.報到時間).slice(11)) + '</td><td>' + esc(r.單位) + '</td><td>' + esc(r.姓名) + '</td><td>' + esc(r.座位區) + '</td></tr>'
+  ).join('');
+}
+
+// ===== 名單管理 =====
+const UNITS = ['全真','天惠','先天','天曉','益新','啟化','天仁','天達','天定','慈懿','金剛','精德','天罡','天庭','北美','資訊總部'];
+let PEOPLE = [];
+let EDIT = null;   // null＝新增；有值＝修改中（原單位、原姓名）
+
+UNITS.forEach(u => $('fUnit').insertAdjacentHTML('beforeend', '<option>' + u + '</option>'));
+
+function renderPeople(list) {
+  PEOPLE = list;
+  filterPeople();
+}
+function filterPeople() {
+  const q = ($('q').value || '').replace(/\s+/g, '');
+  const rows = PEOPLE.filter(p => !q || (p.姓名 + p.單位).indexOf(q) >= 0);
+  $('plist').innerHTML = rows.map(p =>
+    '<tr><td>' + esc(p.單位) + '</td><td>' + esc(p.姓名) + (p.線上 ? ' <small>(線上)</small>' : '') + '</td>' +
+    '<td>' + esc(p.座位區) + '</td>' +
+    '<td>' + (p.報到時間 ? '<span class="done">已到</span>' : '<span class="todo">未到</span>') + '</td>' +
+    '<td><button class="sm" data-act="edit" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '" data-online="' + (p.線上 ? 1 : 0) + '">修改</button> ' +
+    '<button class="sm del" data-act="del" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '">刪除</button></td></tr>'
+  ).join('') || '<tr><td colspan="5">沒有符合的人</td></tr>';
+}
+
+function flash(t) {
+  $('flash').textContent = t || '';
+  setTimeout(() => { if ($('flash').textContent === t) $('flash').textContent = ''; }, 6000);
+}
+function openForm(p) {
+  EDIT = p ? { 單位: p.單位, 姓名: p.姓名 } : null;
+  $('fTitle').textContent = p ? '修改參與者' : '新增參與者';
+  $('fUnit').value = p ? p.單位 : '';
+  $('fName').value = p ? p.姓名 : '';
+  $('fOnline').checked = !!(p && p.線上);
+  $('fMsg').textContent = '';
+  $('form').classList.remove('hidden');
+  $('fName').focus();
+}
+function closeForm() { $('form').classList.add('hidden'); EDIT = null; }
+
+async function api(body) {
+  if (isDemo) return { ok: false, msg: '示範模式不會真的修改資料。' };
+  const res = await fetch(GAS_URL, { method: 'POST', body: JSON.stringify(Object.assign({ k: KEY }, body)) });
+  return res.json();
+}
+
+async function saveForm() {
+  const u = $('fUnit').value, n = $('fName').value.replace(/\s+/g, ''), online = $('fOnline').checked;
+  if (!u) { $('fMsg').textContent = '請選單位。'; return; }
+  if (!n) { $('fMsg').textContent = '請輸入姓名。'; return; }
+  const body = EDIT
+    ? { action: 'update', 原單位: EDIT.單位, 原姓名: EDIT.姓名, 單位: u, 姓名: n, 線上: online }
+    : { action: 'add', 單位: u, 姓名: n, 線上: online };
+  $('fSave').disabled = true;
+  try {
+    const d = await api(body);
+    if (!d.ok) { $('fMsg').textContent = d.msg || '儲存失敗，請再試一次。'; return; }
+    closeForm(); flash(d.msg); await load();
+  } catch (e) {
+    $('fMsg').textContent = '網路好像不太順，請再試一次。';
+  } finally {
+    $('fSave').disabled = false;
+  }
+}
+
+async function removePerson(u, n) {
+  if (!confirm('確定要刪除「' + n + '」（' + u + '）嗎？\n資料會移到試算表的「已刪除」分頁，可以再找回。')) return;
+  try {
+    const d = await api({ action: 'delete', 單位: u, 姓名: n });
+    flash(d.ok ? d.msg : (d.msg || '刪除失敗，請再試一次。'));
+    await load();
+  } catch (e) {
+    flash('網路好像不太順，請再試一次。');
+  }
+}
+
+$('q').addEventListener('input', filterPeople);
+$('addBtn').addEventListener('click', () => openForm(null));
+$('fCancel').addEventListener('click', closeForm);
+$('fSave').addEventListener('click', saveForm);
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const u = b.dataset.u, n = b.dataset.n;
+  if (b.dataset.act === 'edit') openForm({ 單位: u, 姓名: n, 線上: b.dataset.online === '1' });
+  else removePerson(u, n);
+});
+
+function showGate(msg) {
+  $('gate').classList.remove('hidden'); $('app').classList.add('hidden');
+  $('pwErr').textContent = msg || '';
+}
+
+$('pwBtn').addEventListener('click', () => {
+  KEY = $('pw').value.trim();
+  if (!KEY) { $('pwErr').textContent = '請輸入密碼。'; return; }
+  start();
+});
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('pwBtn').click(); });
+
+function start() {
+  if (timer) clearInterval(timer);
+  if (isDemo) { load(); timer = setInterval(load, REFRESH_MS); return; }
+  if (GAS_URL.indexOf('PASTE_') === 0) { $('pwErr').textContent = '尚未設定 Apps Script 網址。'; return; }
+  load();
+  timer = setInterval(load, REFRESH_MS);
+}
+
+if (isDemo) { KEY = 'demo'; start(); }
+else if (KEY) start();
+</script>
+</body>
+</html>
