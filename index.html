@@ -29,9 +29,8 @@
   .note { font-size:16px; color:#666; margin-top:20px; }
   .mapwrap { position:relative; margin:14px auto 44px; max-width:100%; border:1px solid var(--line); border-radius:10px; background:#fff; }
   .mapwrap img { display:block; width:100%; height:auto; border-radius:10px; }
-  .hl { position:absolute; border:6px solid #e11d1d; border-radius:16px; background:rgba(225,29,29,.16); box-shadow:0 0 0 4px rgba(255,255,255,.7); animation:pulse 1.2s ease-in-out infinite; }
-  .hl .tag { position:absolute; left:50%; bottom:-34px; transform:translateX(-50%); white-space:nowrap; background:#e11d1d; color:#fff; font-weight:bold; font-size:16px; padding:4px 10px; border-radius:8px; }
-  @keyframes pulse { 50% { box-shadow:0 0 0 14px rgba(225,29,29,0); } }
+  .hl { position:absolute; border:6px solid #e11d1d; border-radius:16px; background:rgba(225,29,29,.16); box-shadow:0 0 0 4px rgba(255,255,255,.7); animation:blink 0.9s steps(2,start) infinite; }
+  @keyframes blink { 50% { opacity:0.15; } }
   .demo { background:#eef6ff; border:1px dashed #6a9bd8; border-radius:10px; padding:10px; font-size:16px; margin-bottom:14px; display:none; }
 </style>
 </head>
@@ -104,7 +103,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&'
 function mapHtml(z){
   const boxes = ZONE_RECTS[z].map((r, i) =>
     '<div class="hl" style="left:' + (r[0]/16) + '%;top:' + (r[1]/9) + '%;width:' + ((r[2]-r[0])/16) + '%;height:' + ((r[3]-r[1])/9) + '%">' +
-    (i === 0 ? '<span class="tag">你的座位在這裡</span>' : '') + '</div>').join('');
+    '' + '</div>').join('');
   return '<div class="mapwrap"><img src="seat_map.jpg" alt="座位區簡圖">' + boxes + '</div>' +
     '<p class="tip">請看上圖<b style="color:#e11d1d">紅色框</b>的位置入座</p>';
 }
