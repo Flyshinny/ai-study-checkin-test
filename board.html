@@ -68,7 +68,8 @@
   <div class="meta">幹部專用・12/19（六）・每 15 秒自動更新・<span class="refresh" id="upd"></span></div>
   <div class="demo" id="demoBar">示範資料（?demo）：不是真實報到資料。</div>
 
-  <div class="gate" id="gate">
+  <div class="meta" id="loading">讀取中，請稍候…</div>
+  <div class="gate hidden" id="gate">
     <p><b>請輸入幹部密碼</b></p>
     <input id="pw" type="password" style="font-size:18px;padding:8px;width:100%;margin:8px 0;border:2px solid #bbb;border-radius:8px" autocomplete="off">
     <button id="pwBtn" style="font-size:18px;padding:10px 20px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer">進入看板</button>
@@ -168,9 +169,9 @@ async function load() {
       const res = await fetch(GAS_URL + '?action=board&k=' + encodeURIComponent(KEY));
       d = await res.json();
     }
-  } catch (e) { $('pwErr').textContent = '讀取失敗，網路可能不穩，稍後會自動重試。'; return; }
+  } catch (e) { $('loading').textContent = '網路不穩，讀取失敗，稍後會自動重試…'; return; }
   if (!d.ok) { showGate('密碼不對，請再輸入一次。'); return; }
-  $('gate').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('gate').classList.add('hidden'); $('loading').classList.add('hidden'); $('app').classList.remove('hidden');
   if (isDemo) $('demoBar').style.display = 'block';
   render(d);
   $('upd').textContent = '最後更新：' + d.now;
@@ -328,6 +329,7 @@ $('plist').addEventListener('click', e => {
 });
 
 function showGate(msg) {
+  $('loading').classList.add('hidden');
   $('gate').classList.remove('hidden'); $('app').classList.add('hidden');
   $('pwErr').textContent = msg || '';
 }
@@ -348,7 +350,8 @@ function start() {
 }
 
 if (isDemo) { KEY = 'demo'; start(); }
-else if (KEY) start();
+else if (KEY) { $('loading').classList.remove('hidden'); start(); }
+else showGate();
 </script>
 </body>
 </html>
