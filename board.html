@@ -51,6 +51,7 @@
   .btn.gray { background:#777; }
   .sm { font-size:13px; padding:4px 8px; border:0; border-radius:6px; background:#3b6ea5; color:#fff; cursor:pointer; font-family:inherit; }
   .sm.del { background:#b03030; }
+  .sm.ok { background:#2f7d32; }
   .formbox { border:2px solid var(--gold); border-radius:10px; padding:12px; margin-bottom:12px; background:#fffdf6; }
   .formbox label { display:block; margin:8px 0; font-weight:bold; }
   .formbox select, .formbox input[type=text], .formbox input:not([type]) { display:block; font-size:16px; padding:6px; width:100%; border:2px solid #bbb; border-radius:6px; font-family:inherit; margin-top:4px; }
@@ -259,7 +260,7 @@ function filterPeople() {
     '<tr><td>' + esc(p.單位) + '</td><td>' + esc(p.姓名) + (p.線上 ? ' <small>(線上)</small>' : '') + '</td>' +
     '<td>' + esc(p.座位區) + '</td>' +
     '<td>' + (p.報到時間 ? '<span class="done">已到</span>' : '<span class="todo">未到</span>') + '</td>' +
-    '<td><button class="sm" data-act="edit" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '" data-online="' + (p.線上 ? 1 : 0) + '">修改</button> ' +
+    '<td>' + (p.報到時間 ? '' : '<button class="sm ok" data-act="checkin" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '">代為報到</button> ') + '<button class="sm" data-act="edit" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '" data-online="' + (p.線上 ? 1 : 0) + '">修改</button> ' +
     '<button class="sm del" data-act="del" data-u="' + esc(p.單位) + '" data-n="' + esc(p.姓名) + '">刪除</button></td></tr>'
   ).join('') || '<tr><td colspan="5">沒有符合的人</td></tr>';
 }
@@ -305,6 +306,17 @@ async function saveForm() {
   }
 }
 
+async function manualCheckin(u, n) {
+  if (!confirm('確定幫「' + n + '」（' + u + '）完成報到嗎？')) return;
+  try {
+    const d = await api({ action: 'checkin', 單位: u, 姓名: n });
+    flash(d.msg || '操作失敗，請再試一次。');
+    await load();
+  } catch (e) {
+    flash('網路好像不太順，請再試一次。');
+  }
+}
+
 async function removePerson(u, n) {
   if (!confirm('確定要刪除「' + n + '」（' + u + '）嗎？\n資料會移到試算表的「已刪除」分頁，可以再找回。')) return;
   try {
@@ -325,6 +337,7 @@ $('plist').addEventListener('click', e => {
   if (!b) return;
   const u = b.dataset.u, n = b.dataset.n;
   if (b.dataset.act === 'edit') openForm({ 單位: u, 姓名: n, 線上: b.dataset.online === '1' });
+  else if (b.dataset.act === 'checkin') manualCheckin(u, n);
   else removePerson(u, n);
 });
 
