@@ -116,6 +116,13 @@ function showErr(t){ $('err').textContent = t; $('err').className = 'msg err'; }
 function showWarn(t){ $('warn').textContent = t; $('warn').className = 'msg warn'; }
 function hideMsgs(){ $('err').className = 'msg err'; $('warn').className = 'msg warn'; }
 
+const CHECKIN_OPEN = false;   // 與 Apps Script 的設定一致：false＝報到網頁關閉
+if (!CHECKIN_OPEN) {
+  $('demoBar').textContent = '現場報到已改由工作人員協助，請到報到櫃檯辦理。';
+  $('demoBar').style.display = 'block';
+  $('btn').disabled = true; $('btn').textContent = '報到已關閉';
+  $('name').disabled = true; $('unit').disabled = true;
+}
 if (GAS_URL.indexOf('PASTE_') === 0) {
   $('demoBar').style.display = 'block';
   $('btn').disabled = true;
